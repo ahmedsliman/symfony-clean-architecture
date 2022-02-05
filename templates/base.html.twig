@@ -7,7 +7,14 @@
     </head>
     <body>
         {% block hero %}{% endblock %}
-        {% block body %}{% endblock %}
+        {% block body %}
+            <h1><a href="{{ path('homepage') }}">Guestbook</a></h1>
+            <ul>
+                {% for conference in conferences %}
+                    <li><a href="{{ path('conference', { slug: conference.slug }) }}">{{ conference }}</a></li>
+                {% endfor %}
+            </ul>
+        {% endblock %}
         {% block javascripts %}{% endblock %}
     </body>
 </html>
