@@ -36,6 +36,7 @@ class AppFixtures extends Fixture
         $manager->persist($madrid);
 
         $comment1 = new Comment();
+        $comment1->setConference($berlin);
         $comment1->setAuthor('Soliman');
         $comment1->setEmail('ahmedsliman@gmail.com');
         $comment1->setText('comment1 text test');

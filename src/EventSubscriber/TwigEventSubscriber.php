@@ -29,7 +29,7 @@ class TwigEventSubscriber implements EventSubscriberInterface
         $this->twig->addGlobal('conferences', $this->conferenceRepository->findAll());
     }
 
-    public static function getSubscribedEvents()
+    public static function getSubscribedEvents(): array
     {
         return [
             'kernel.controller' => 'onKernelController',
