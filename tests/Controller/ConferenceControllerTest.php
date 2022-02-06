@@ -17,6 +17,7 @@ class ConferenceControllerTest extends WebTestCase
         // After installing panther (web browser test) use the second line
         $client = static::createClient();
         $client = static::createPantherClient(['external_base_uri' => $_SERVER['SYMFONY_PROJECT_DEFAULT_ROUTE_URL']]);
+        // The SYMFONY_PROJECT_DEFAULT_ROUTE_URL environment variable contains the URL of the local web server.
 
         $client->request('GET', '/');
 
@@ -37,21 +38,5 @@ class ConferenceControllerTest extends WebTestCase
         $this->assertResponseIsSuccessful();
         $this->assertSelectorTextContains('h2', 'Berlin 2022');
         $this->assertSelectorExists('div:contains("There are 1 comments")');
-    }
-
-    public function testCommentSubmission()
-    {
-        $client = static::createClient();
-        $client->request('GET', '/conference/berlin-2022');
-        $client->submitForm('Submit', [
-            'comment_form[author]' => 'Soliman',
-            'comment_form[text]' => 'Some feedback from an automated functional test',
-            'comment_form[email]' => 'ahmedsliman@gmail.com',
-            'comment_form[photo]' => dirname(__DIR__, 2).'/public/images/under-construction.gif',
-        ]);
-
-        $this->assertResponseRedirects();
-        $client->followRedirect();
-        $this->assertSelectorExists('div:contains("There are 2 comments")');
     }
 }
