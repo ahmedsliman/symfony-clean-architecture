@@ -54,6 +54,9 @@ class CommentCrudController extends AbstractCrudController
             ->setLabel('Photo')
             ->onlyOnIndex();
 
+        // Update the EasyAdmin configuration to be able to see the comment's state
+        yield TextField::new('state');
+
         $createdAt = DateTimeField::new('createdAt')->setFormTypeOptions([
             'html5' => true,
             'years' => range(date('Y'), date('Y') + 5),

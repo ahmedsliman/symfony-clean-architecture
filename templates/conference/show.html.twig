@@ -9,16 +9,16 @@
         <div>There are {{ comments|length }} comments.</div>
 
         {% for comment in comments %}
-            {% if comment.photofilename %}
-                <img src="{{ asset('uploads/photos/' ~ comment.photofilename) }}" />
-            {% endif %}
+            <p>
+                {% if comment.photofilename %}
+                    <img src="{{ asset('uploads/photos/' ~ comment.photofilename) }}" />
+                {% endif %}
 
-            <h4>{{ comment.author }}</h4>
-            <small>
-                {{ comment.createdAt|format_datetime('medium', 'short') }}
-            </small>
-
-            <p>{{ comment.text }}</p>
+                <h4>{{ comment.author }}</h4>
+                <small>{{ comment.createdAt|format_datetime('medium', 'short') }}</small> <br />
+                <span>{{ comment.text }}</span>
+            </p>
+            <hr />
         {% endfor %}
 
         {% if previous >= 0 %}

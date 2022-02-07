@@ -40,7 +40,16 @@ class AppFixtures extends Fixture
         $comment1->setAuthor('Soliman');
         $comment1->setEmail('ahmedsliman@gmail.com');
         $comment1->setText('comment1 text test');
+        $comment1->setState('published');
         $manager->persist($comment1);
+
+        $comment2 = new Comment();
+        $comment2->setConference($madrid);
+        $comment2->setAuthor('Ahmed');
+        $comment2->setEmail('ahmedsliman2@gmail.com');
+        $comment2->setText('comment1 text test 22');
+        $comment2->setState('published');
+        $manager->persist($comment2);
 
         # When we will load the fixtures, all data will be removed;
         # including the admin user. To avoid that, let's add the admin user in the fixtures
