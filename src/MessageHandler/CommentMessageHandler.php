@@ -3,6 +3,7 @@
 namespace App\MessageHandler;
 
 use App\Message\CommentMessage;
+use App\Notification\CommentReviewNotification;
 use App\Repository\CommentRepository;
 use App\SpamChecker;
 use Doctrine\ORM\EntityManagerInterface;
@@ -11,6 +12,7 @@ use Symfony\Bridge\Twig\Mime\NotificationEmail;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Messenger\Handler\MessageHandlerInterface;
 use Symfony\Component\Messenger\MessageBusInterface;
+use Symfony\Component\Notifier\NotifierInterface;
 use Symfony\Component\Workflow\WorkflowInterface;
 
 class CommentMessageHandler implements MessageHandlerInterface
@@ -23,6 +25,7 @@ class CommentMessageHandler implements MessageHandlerInterface
     private ?LoggerInterface $logger;
 
     private MailerInterface $mailer;
+    private $notifier;
     private string $adminEmail;
 
     /**
@@ -35,7 +38,7 @@ class CommentMessageHandler implements MessageHandlerInterface
      * @param string $adminEmail
      * @param LoggerInterface|null $logger
      */
-    public function __construct(EntityManagerInterface $entityManager, SpamChecker $spamChecker, CommentRepository $commentRepository, MessageBusInterface $bus, WorkflowInterface $commentStateMachine, MailerInterface $mailer, string $adminEmail, LoggerInterface $logger = null)
+    public function __construct(EntityManagerInterface $entityManager, SpamChecker $spamChecker, CommentRepository $commentRepository, MessageBusInterface $bus, WorkflowInterface $commentStateMachine, NotifierInterface $notifier, MailerInterface $mailer, string $adminEmail, LoggerInterface $logger = null)
     {
         $this->entityManager = $entityManager;
         $this->spamChecker = $spamChecker;
@@ -44,6 +47,7 @@ class CommentMessageHandler implements MessageHandlerInterface
         $this->workflow = $commentStateMachine;
         $this->logger = $logger;
         $this->mailer = $mailer;
+        $this->notifier = $notifier;
         $this->adminEmail = $adminEmail;
     }
 
@@ -90,6 +94,11 @@ class CommentMessageHandler implements MessageHandlerInterface
                 ->from($this->adminEmail)
                 ->to($this->adminEmail)
                 ->content(['comment' => $comment]));
+
+            // We can use notifier instead of email
+            //$this->notifier->send(new CommentReviewNotification($comment), ...$this->notifier->getAdminRecipients());
+            $notification = new CommentReviewNotification($comment, $message->getReviewUrl());
+            $this->notifier->send($notification, ...$this->notifier->getAdminRecipients());
         }
             elseif ($this->logger)
         {
