@@ -16,6 +16,10 @@ services:
   mailer:
     image: schickling/mailcatcher
     ports: [1025, 1080]
+  blackfire:
+    image: blackfire/blackfire
+    env_file: .env
+    ports: [8707]
 ###< doctrine/doctrine-bundle ###
 
 volumes:
