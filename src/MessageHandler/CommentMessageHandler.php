@@ -7,6 +7,8 @@ use App\Repository\CommentRepository;
 use App\SpamChecker;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
+use Symfony\Bridge\Twig\Mime\NotificationEmail;
+use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Messenger\Handler\MessageHandlerInterface;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Workflow\WorkflowInterface;
@@ -20,15 +22,20 @@ class CommentMessageHandler implements MessageHandlerInterface
     private WorkflowInterface $workflow;
     private ?LoggerInterface $logger;
 
+    private MailerInterface $mailer;
+    private string $adminEmail;
+
     /**
      * @param EntityManagerInterface $entityManager
      * @param SpamChecker $spamChecker
      * @param CommentRepository $commentRepository
      * @param MessageBusInterface $bus
      * @param WorkflowInterface $commentStateMachine
+     * @param MailerInterface $mailer
+     * @param string $adminEmail
      * @param LoggerInterface|null $logger
      */
-    public function __construct(EntityManagerInterface $entityManager, SpamChecker $spamChecker, CommentRepository $commentRepository, MessageBusInterface $bus, WorkflowInterface $commentStateMachine, LoggerInterface $logger = null)
+    public function __construct(EntityManagerInterface $entityManager, SpamChecker $spamChecker, CommentRepository $commentRepository, MessageBusInterface $bus, WorkflowInterface $commentStateMachine, MailerInterface $mailer, string $adminEmail, LoggerInterface $logger = null)
     {
         $this->entityManager = $entityManager;
         $this->spamChecker = $spamChecker;
@@ -36,6 +43,8 @@ class CommentMessageHandler implements MessageHandlerInterface
         $this->bus = $bus;
         $this->workflow = $commentStateMachine;
         $this->logger = $logger;
+        $this->mailer = $mailer;
+        $this->adminEmail = $adminEmail;
     }
 
     public function __invoke(CommentMessage $message)
@@ -73,6 +82,14 @@ class CommentMessageHandler implements MessageHandlerInterface
         {
             $this->workflow->apply($comment, $this->workflow->can($comment, 'publish') ? 'publish' : 'publish_ham');
             $this->entityManager->flush();
+
+            // Mailer
+            $this->mailer->send((new NotificationEmail())
+                ->subject('New comment posted!')
+                ->htmlTemplate('emails/comment_notification.html.twig')
+                ->from($this->adminEmail)
+                ->to($this->adminEmail)
+                ->content(['comment' => $comment]));
         }
             elseif ($this->logger)
         {

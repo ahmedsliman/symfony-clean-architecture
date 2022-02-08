@@ -8,3 +8,6 @@ services:
       POSTGRES_PASSWORD: main
       POSTGRES_DB: symfony_clean_arch
     ports: [5432]
+  mailer:
+    image: schickling/mailcatcher
+    ports: [1025, 1080]
