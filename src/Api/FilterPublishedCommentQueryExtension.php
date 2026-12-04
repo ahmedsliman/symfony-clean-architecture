@@ -10,14 +10,18 @@ use Doctrine\ORM\QueryBuilder;
 
 class FilterPublishedCommentQueryExtension implements QueryCollectionExtensionInterface, QueryItemExtensionInterface
 {
-    public function applyToCollection(QueryBuilder $qb, QueryNameGeneratorInterface $queryNameGenerator, string $resourceClass, string $operationName = null)
+    public function applyToCollection(QueryBuilder $qb, QueryNameGeneratorInterface $queryNameGenerator, string $resourceClass, ?string $operationName = null): void
     {
         if (Comment::class === $resourceClass) {
             $qb->andWhere(sprintf("%s.state = 'published'", $qb->getRootAliases()[0]));
         }
     }
 
-    public function applyToItem(QueryBuilder $qb, QueryNameGeneratorInterface $queryNameGenerator, string $resourceClass, array $identifiers, string $operationName = null, array $context = [])
+    /**
+     * @param array<string, mixed> $identifiers
+     * @param array<string, mixed> $context
+     */
+    public function applyToItem(QueryBuilder $qb, QueryNameGeneratorInterface $queryNameGenerator, string $resourceClass, array $identifiers, ?string $operationName = null, array $context = []): void
     {
         if (Comment::class === $resourceClass) {
             $qb->andWhere(sprintf("%s.state = 'published'", $qb->getRootAliases()[0]));

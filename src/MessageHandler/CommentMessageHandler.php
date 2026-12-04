@@ -12,7 +12,7 @@ use Symfony\Bridge\Twig\Mime\NotificationEmail;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Messenger\Handler\MessageHandlerInterface;
 use Symfony\Component\Messenger\MessageBusInterface;
-use Symfony\Component\Notifier\NotifierInterface;
+use Symfony\Component\Notifier\Notifier;
 use Symfony\Component\Workflow\WorkflowInterface;
 
 class CommentMessageHandler implements MessageHandlerInterface
@@ -25,7 +25,7 @@ class CommentMessageHandler implements MessageHandlerInterface
     private ?LoggerInterface $logger;
 
     private MailerInterface $mailer;
-    private $notifier;
+    private Notifier $notifier;
     private string $adminEmail;
 
     /**
@@ -38,7 +38,7 @@ class CommentMessageHandler implements MessageHandlerInterface
      * @param string $adminEmail
      * @param LoggerInterface|null $logger
      */
-    public function __construct(EntityManagerInterface $entityManager, SpamChecker $spamChecker, CommentRepository $commentRepository, MessageBusInterface $bus, WorkflowInterface $commentStateMachine, NotifierInterface $notifier, MailerInterface $mailer, string $adminEmail, LoggerInterface $logger = null)
+    public function __construct(EntityManagerInterface $entityManager, SpamChecker $spamChecker, CommentRepository $commentRepository, MessageBusInterface $bus, WorkflowInterface $commentStateMachine, Notifier $notifier, MailerInterface $mailer, string $adminEmail, ?LoggerInterface $logger = null)
     {
         $this->entityManager = $entityManager;
         $this->spamChecker = $spamChecker;
@@ -51,7 +51,7 @@ class CommentMessageHandler implements MessageHandlerInterface
         $this->adminEmail = $adminEmail;
     }
 
-    public function __invoke(CommentMessage $message)
+    public function __invoke(CommentMessage $message): void
     {
         $comment = $this->commentRepository->find($message->getId());
         if (!$comment) {
@@ -93,7 +93,7 @@ class CommentMessageHandler implements MessageHandlerInterface
                 ->htmlTemplate('emails/comment_notification.html.twig')
                 ->from($this->adminEmail)
                 ->to($this->adminEmail)
-                ->content(['comment' => $comment]));
+                ->context(['comment' => $comment]));
 
             // We can use notifier instead of email
             //$this->notifier->send(new CommentReviewNotification($comment), ...$this->notifier->getAdminRecipients());

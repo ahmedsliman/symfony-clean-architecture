@@ -1,0 +1,7 @@
+parameters:
+    level: 6
+    paths:
+        - src
+    ignoreErrors:
+        # Doctrine hydrates entity ids via reflection.
+        - '#Property App\\Entity\\(Admin|Comment|Conference)::\$id is never written, only read\.#'

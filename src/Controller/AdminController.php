@@ -14,26 +14,20 @@ use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Workflow\Registry;
-use Twig\Environment;
 
-/**
- * Route('/admin')
- */
 class AdminController extends AbstractController
 {
-    private Environment $twig;
     private EntityManagerInterface $entityManager;
     private MessageBusInterface $bus;
 
-    public function __construct(Environment $twig, EntityManagerInterface $entityManager, MessageBusInterface $bus)
+    public function __construct(EntityManagerInterface $entityManager, MessageBusInterface $bus)
     {
-        $this->twig = $twig;
         $this->entityManager = $entityManager;
         $this->bus = $bus;
     }
 
     /**
-     * Route('/comment/review/{id}', name=review_comment')
+     * @Route("/admin/comment/review/{id}", name="review_comment")
      * @param Request $request
      * @param Comment $comment
      * @param Registry $registry
@@ -71,7 +65,7 @@ class AdminController extends AbstractController
     }
 
     /**
-     * Route('/http-cache/{uri<.*>}', methods=['PURGE'])
+     * @Route("/http-cache/{uri<.*>}", name="purge_http_cache", methods={"PURGE"})
      * @param KernelInterface $kernel
      * @param Request $request
      * @param string $uri

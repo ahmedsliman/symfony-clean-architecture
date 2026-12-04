@@ -14,6 +14,7 @@ use Symfony\Component\Security\Core\User\PasswordUpgraderInterface;
  * @method Admin|null findOneBy(array $criteria, array $orderBy = null)
  * @method Admin[]    findAll()
  * @method Admin[]    findBy(array $criteria, array $orderBy = null, $limit = null, $offset = null)
+ * @extends ServiceEntityRepository<Admin>
  */
 class AdminRepository extends ServiceEntityRepository implements PasswordUpgraderInterface
 {

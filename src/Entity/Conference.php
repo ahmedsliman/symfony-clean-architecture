@@ -29,35 +29,41 @@ class Conference
      * @ORM\Id
      * @ORM\GeneratedValue
      * @ORM\Column(type="integer")
+     * @var int
      */
     #[Groups(['conference:list', 'conference:item'])]
     private $id;
 
     /**
      * @ORM\Column(type="string", length=255)
+     * @var string
      */
     #[Groups(['conference:list', 'conference:item'])]
     private $city;
 
     /**
      * @ORM\Column(type="string", length=4)
+     * @var string
      */
     #[Groups(['conference:list', 'conference:item'])]
     private $year;
 
     /**
      * @ORM\Column(type="boolean")
+     * @var bool
      */
     #[Groups(['conference:list', 'conference:item'])]
     private $isInternational;
 
     /**
      * @ORM\OneToMany(targetEntity=Comment::class, mappedBy="conference", orphanRemoval=true)
+     * @var Collection<int, Comment>
      */
     private $comments;
 
     /**
      * @ORM\Column(type="string", length=255, unique=true)
+     * @var string
      */
     private $slug;
 
@@ -79,7 +85,7 @@ class Conference
         return $this->id;
     }
 
-    public function computeSlug(SluggerInterface $slugger)
+    public function computeSlug(SluggerInterface $slugger): void
     {
         if (!$this->slug || '-' === $this->slug) {
             $this->slug = (string) $slugger->slug((string) $this)->lower();
@@ -123,7 +129,7 @@ class Conference
     }
 
     /**
-     * @return Collection|Comment[]
+     * @return Collection<int, Comment>
      */
     public function getComments(): Collection
     {

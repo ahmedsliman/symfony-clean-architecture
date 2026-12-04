@@ -14,6 +14,7 @@ use Doctrine\Persistence\ManagerRegistry;
  * @method Comment|null findOneBy(array $criteria, array $orderBy = null)
  * @method Comment[]    findAll()
  * @method Comment[]    findBy(array $criteria, array $orderBy = null, $limit = null, $offset = null)
+ * @extends ServiceEntityRepository<Comment>
  */
 class CommentRepository extends ServiceEntityRepository
 {
@@ -29,7 +30,7 @@ class CommentRepository extends ServiceEntityRepository
     /**
      * @param Conference $conference
      * @param int $offset
-     * @return Paginator
+     * @return Paginator<Comment>
      */
     public function getCommentPaginator(Conference $conference, int $offset) :Paginator
     {

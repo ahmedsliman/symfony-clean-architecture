@@ -11,7 +11,7 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 
 class CommentCleanupCommand extends Command
 {
-    private $commentRepository;
+    private CommentRepository $commentRepository;
 
     protected static $defaultName = 'app:comment:cleanup';
 
@@ -22,7 +22,7 @@ class CommentCleanupCommand extends Command
         parent::__construct();
     }
 
-    protected function configure()
+    protected function configure(): void
     {
         $this
             ->setDescription('Deletes rejected and spam comments from the database')

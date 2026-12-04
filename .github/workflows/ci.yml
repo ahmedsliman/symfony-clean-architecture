@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    services:
+      postgres:
+        image: postgres:13-alpine
+        env:
+          POSTGRES_DB: app
+          POSTGRES_USER: symfony
+          POSTGRES_PASSWORD: ChangeMe
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      APP_ENV: test
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.1'
+          extensions: intl, pdo_pgsql, zip
+          coverage: none
+          tools: composer:2.2
+
+      - name: Install dependencies
+        run: composer install --prefer-dist --no-interaction --no-progress
+
+      - name: Prepare test database
+        run: |
+          php bin/console doctrine:database:create --if-not-exists
+          php bin/console doctrine:migrations:migrate -n
+          php bin/console doctrine:fixtures:load -n
+
+      - name: Run tests
+        run: php bin/phpunit
+
+      - name: Static analysis (PHPStan level 6)
+        run: |
+          curl -sSL -o phpstan.phar https://github.com/phpstan/phpstan/releases/download/1.12.32/phpstan.phar
+          php phpstan.phar analyse --no-progress --memory-limit=1G

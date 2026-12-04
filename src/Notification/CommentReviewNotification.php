@@ -10,6 +10,7 @@ use Symfony\Component\Notifier\Bridge\Slack\SlackOptions;
 use Symfony\Component\Notifier\Message\ChatMessage;
 use Symfony\Component\Notifier\Message\EmailMessage;
 use Symfony\Component\Notifier\Notification\EmailNotificationInterface;
+use Symfony\Bridge\Twig\Mime\NotificationEmail;
 use Symfony\Component\Notifier\Notification\Notification;
 use Symfony\Component\Notifier\Recipient\EmailRecipientInterface;
 use Symfony\Component\Notifier\Recipient\RecipientInterface;
@@ -39,20 +40,20 @@ class CommentReviewNotification extends Notification implements EmailNotificatio
      * @param string|null $transport
      * @return EmailMessage|null
      */
-    public function asEmailMessage(EmailRecipientInterface $recipient, string $transport = null): ?EmailMessage
+    public function asEmailMessage(EmailRecipientInterface $recipient, ?string $transport = null): ?EmailMessage
     {
-        $message = EmailMessage::fromNotification($this, $recipient, $transport);
-        $message->getMessage()
-            ->htmlTemplate('emails/comment_notification.html.twig')
-            ->context(['comment' => $this->comment])
-        ;
+        $message = EmailMessage::fromNotification($this, $recipient);
+        $email = $message->getMessage();
+        if ($email instanceof NotificationEmail) {
+            $email->htmlTemplate('emails/comment_notification.html.twig')
+                ->context(['comment' => $this->comment]);
+        }
 
         return $message;
     }
 
     /**
-     * @param RecipientInterface $recipient
-     * @return array
+     * @return array<int, string>
      */
     public function getChannels(RecipientInterface $recipient): array
     {
@@ -65,13 +66,13 @@ class CommentReviewNotification extends Notification implements EmailNotificatio
         return ['email'];
     }
 
-    public function asChatMessage(RecipientInterface $recipient, string $transport = null): ?ChatMessage
+    public function asChatMessage(RecipientInterface $recipient, ?string $transport = null): ?ChatMessage
     {
         if ('slack' !== $transport) {
             return null;
         }
 
-        $message = ChatMessage::fromNotification($this, $recipient, $transport);
+        $message = ChatMessage::fromNotification($this);
         $message->subject($this->getSubject());
         $message->options((new SlackOptions())
             ->iconEmoji('tada')
@@ -80,8 +81,8 @@ class CommentReviewNotification extends Notification implements EmailNotificatio
             ->block((new SlackSectionBlock())
                 ->text($this->getSubject()))
             ->block(new SlackDividerBlock())
-            ->block(new SlackSectionBlock())
-                ->text(sprintf('%s (%s) says: %s', $this->comment->getAuthor(), $this->comment->getEmail(), $this->comment->getText()))
+            ->block((new SlackSectionBlock())
+                ->text(sprintf('%s (%s) says: %s', $this->comment->getAuthor(), $this->comment->getEmail(), $this->comment->getText())))
             ->block((new SlackActionsBlock())
                 ->button('Accept', $this->reviewUrl, 'primary')
                 ->button('Reject', $this->reviewUrl.'?reject=1', 'danger')

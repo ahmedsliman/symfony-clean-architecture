@@ -24,7 +24,7 @@ class TwigEventSubscriber implements EventSubscriberInterface
         $this->conferenceRepository = $conferenceRepository;
     }
 
-    public function onKernelController(ControllerEvent $event)
+    public function onKernelController(ControllerEvent $event): void
     {
         $this->twig->addGlobal('conferences', $this->conferenceRepository->findAll());
     }

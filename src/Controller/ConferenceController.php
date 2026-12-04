@@ -123,9 +123,6 @@ class ConferenceController extends AbstractController
 //                throw new \RuntimeException('Blatant spam, go away!');
 //            }
 
-            // Before notifier
-            $this->bus->dispatch(new CommentMessage($comment->getId(), $context));
-            // After notifier
             $reviewUrl = $this->generateUrl('review_comment', ['id' => $comment->getId()], UrlGeneratorInterface::ABSOLUTE_URL);
             $this->bus->dispatch(new CommentMessage($comment->getId(), $reviewUrl, $context));
 

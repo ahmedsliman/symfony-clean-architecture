@@ -30,12 +30,14 @@ class Comment
      * @ORM\Id
      * @ORM\GeneratedValue
      * @ORM\Column(type="integer")
+     * @var int
      */
     #[Groups(['comment:list', 'comment:item'])]
     private $id;
 
     /**
      * @ORM\Column(type="string", length=255)
+     * @var string
      */
     #[Assert\NotBlank]
     #[Groups(['comment:list', 'comment:item'])]
@@ -43,6 +45,7 @@ class Comment
 
     /**
      * @ORM\Column(type="text")
+     * @var string
      */
     #[Assert\NotBlank]
     #[Groups(['comment:list', 'comment:item'])]
@@ -50,6 +53,7 @@ class Comment
 
     /**
      * @ORM\Column(type="string", length=255)
+     * @var string
      */
     #[Assert\NotBlank]
     #[Assert\Email]
@@ -58,6 +62,7 @@ class Comment
 
     /**
      * @ORM\Column(type="datetime")
+     * @var \DateTimeInterface
      */
     #[Groups(['comment:list', 'comment:item'])]
     private $createdAt;
@@ -65,18 +70,21 @@ class Comment
     /**
      * @ORM\ManyToOne(targetEntity=Conference::class, inversedBy="comments")
      * @ORM\JoinColumn(nullable=false)
+     * @var Conference
      */
     #[Groups(['comment:list', 'comment:item'])]
     private $conference;
 
     /**
      * @ORM\Column(type="string", length=255, nullable=true)
+     * @var string|null
      */
     #[Groups(['comment:list', 'comment:item'])]
     private $photoFilename;
 
     /**
      * @ORM\Column(type="string", length=255, options={"default": "submitted"})
+     * @var string
      */
     private $state = 'submitted';
 
@@ -144,7 +152,7 @@ class Comment
     /**
      * @ORM\PrePersist
      */
-    public function setCreatedAtValue()
+    public function setCreatedAtValue(): void
     {
         $this->createdAt = new \DateTime();
     }
